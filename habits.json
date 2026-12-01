@@ -1,0 +1,26 @@
+[
+    {
+        "name": "Hej",
+        "count": 2,
+        "count_done": 1,
+        "is_finished": false
+    },
+    {
+        "name": "Hej",
+        "count": 1,
+        "count_done": 1,
+        "is_finished": true
+    },
+    {
+        "name": "Då",
+        "count": 3,
+        "count_done": 3,
+        "is_finished": true
+    },
+    {
+        "name": "Dricka 2L vatten",
+        "count": 2,
+        "count_done": 2,
+        "is_finished": true
+    }
+]
