@@ -26,20 +26,39 @@ class HabitManager():
 
         with open(self.__file_name, "r", encoding="utf-8") as file:
             data = json.load(file)
-            # self.__habit_list = [Habit(habit["name"], habit["count"], self, habit["count_done"], habit["is_finished"]) for habit in data]
-            # for habit in self.__habit_list:
-            #     if habit.get_is_finished():
-            #         self.finish_habit(habit)
+
             for habit in data:
                 if habit["is_finished"]:
-                    self.__finished_habits.append(Habit(habit["name"], habit["count"], self, habit["count_done"], habit["is_finished"]))
+                    if habit["type"] == "daily":
+                        self.__finished_habits.append(DailyHabit(habit["name"], habit["count"], self, habit["type"], habit["count_done"], habit["is_finished"]))
+                    elif habit["type"] == "weekly":
+                        self.__finished_habits.append(WeeklyHabit(habit["name"], habit["count"], self, habit["type"], habit["count_done"], habit["is_finished"]))
+                                            
                 else:
-                    self.__habit_list.append(Habit(habit["name"], habit["count"], self, habit["count_done"], habit["is_finished"]))
-                    
+                    if habit["type"] == "daily":
+                        self.__habit_list.append(DailyHabit(habit["name"], habit["count"], self, habit["type"], habit["count_done"], habit["is_finished"]))
+                    elif habit["type"] == "weekly":
+                        self.__habit_list.append(WeeklyHabit(habit["name"], habit["count"], self, habit["type"], habit["count_done"], habit["is_finished"]))
+                            
 
-    def add_habit(self, habit_name, habit_count):
-        self.__habit_list.append(Habit(habit_name, habit_count, self))
-        self.save()
+    def add_habit(self, habit_name, habit_count, habit_type):
+        if habit_count.isdigit():
+            habit_count = int(habit_count)
+            if 1000 >= habit_count > 0:
+                if habit_type.lower() == "daily":
+                    self.__habit_list.append(DailyHabit(habit_name, habit_count, self, habit_type))
+                    self.save()
+                    return True
+                elif habit_type.lower() == "weekly":
+                    self.__habit_list.append(WeeklyHabit(habit_name, habit_count, self, habit_type))
+                    self.save()
+                    return True
+                else:
+                    return False
+            else:
+                return False
+        else:
+            return False
 
 
     def check_in_habit(self, habit_name):
@@ -77,8 +96,15 @@ class HabitManager():
 
 
     def print_habits(self):
-        names = [" ".join((habit.get_name(), f"{habit.get_count_done()}/{habit.get_count()}")) for habit in self.__habit_list]
-        return ", ".join(names)
+        daily_habits = []
+        weekly_habits = []
+        for habit in self.__habit_list:
+            if habit.get_type() == "daily":
+                daily_habits.append(" ".join((habit.get_name(), f"{habit.get_count_done()}/{habit.get_count()}")))
+            elif habit.get_type() == "weekly":
+                weekly_habits.append(" ".join((habit.get_name(), f"{habit.get_count_done()}/{habit.get_count()}")))
+                    
+        return f"Daily habits: {", ".join(daily_habits)}\nWeekly habits: {", ".join(weekly_habits)}"
 
 
     def print_finished_habits(self):
@@ -88,8 +114,9 @@ class HabitManager():
 
 
 class Habit():
-    def __init__(self, name, count, habit_manager, count_done=0, is_finished=False):
+    def __init__(self, name, count, habit_manager, habit_type, count_done=0, is_finished=False):
         self.__habit_manager = habit_manager
+        self.__habit_type = habit_type
         self.__name = name
         self.__count = count
         self.__count_done = count_done
@@ -123,14 +150,27 @@ class Habit():
     def get_is_finished(self):
         return self.__is_finished
 
+    def get_type(self):
+        return self.__habit_type
+
 
     def to_dict(self):
         return {
             "name": self.__name,
             "count": self.__count,
             "count_done": self.__count_done,
-            "is_finished": self.__is_finished
+            "is_finished": self.__is_finished,
+            "type": self.__habit_type
         }
 
+
+class DailyHabit(Habit):
+    def __init__(self, name, count, habit_manager, habit_type, count_done=0, is_finished=False):
+        super().__init__(name, count, habit_manager, habit_type, count_done, is_finished)
+
+
+class WeeklyHabit(Habit):
+    def __init__(self, name, count, habit_manager, habit_type, count_done=0, is_finished=False):
+        super().__init__(name, count, habit_manager, habit_type, count_done, is_finished)
 
 

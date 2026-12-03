@@ -6,7 +6,7 @@ def show_menu():
     print("2. Checka in vana")
     print("3. Avsluta")
 
-    print(f"\nVanor: {habit_manager.print_habits()}")
+    print(f"\n{habit_manager.print_habits()}")
     print(f"Avklarade vanor: {habit_manager.print_finished_habits()}")
 
 
@@ -14,12 +14,16 @@ habit_manager = HabitManager()
 
 while True:
     show_menu()
-    user_input = input("\nVälj alternativ: ")
+    user_input = input("\nVälj alternativ (1-3): ")
 
     if user_input == "1":
         habit_name = input("Namn på vana (T.ex. Dricka 2L vatten): ")
-        habit_count = input("Hur många gånger det ska gå att checka in vanan (T.ex. 2): ")
-        habit_manager.add_habit(habit_name, int(habit_count))
+        habit_count = input("Hur många gånger det ska gå att checka in vanan (T.ex. 2) (1-1000): ")
+        habit_type = input("Vilken typ av vana (daily eller weekly): ")
+        if habit_manager.add_habit(habit_name, habit_count, habit_type):
+            print("Du har lagt till vanan")
+        else:
+            print("Se till att du skriver rätt")
 
     elif user_input == "2":
         habit_name = input("Namn på vana att checka in: ")

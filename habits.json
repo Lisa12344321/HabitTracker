@@ -1,26 +1,37 @@
 [
     {
-        "name": "Hej",
-        "count": 2,
-        "count_done": 1,
-        "is_finished": false
-    },
-    {
-        "name": "Hej",
-        "count": 1,
-        "count_done": 1,
-        "is_finished": true
-    },
-    {
-        "name": "Då",
+        "name": "hejsan",
         "count": 3,
-        "count_done": 3,
-        "is_finished": true
+        "count_done": 0,
+        "is_finished": false,
+        "type": "weekly"
     },
     {
-        "name": "Dricka 2L vatten",
+        "name": "ja",
+        "count": 100,
+        "count_done": 0,
+        "is_finished": false,
+        "type": "weekly"
+    },
+    {
+        "name": "nej",
+        "count": 1000,
+        "count_done": 0,
+        "is_finished": false,
+        "type": "weekly"
+    },
+    {
+        "name": "hej",
         "count": 2,
         "count_done": 2,
-        "is_finished": true
+        "is_finished": true,
+        "type": "daily"
+    },
+    {
+        "name": "då",
+        "count": 1,
+        "count_done": 1,
+        "is_finished": true,
+        "type": "weekly"
     }
 ]
