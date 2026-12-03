@@ -7,7 +7,7 @@ def show_menu():
     print("3. Avsluta")
 
     print(f"\n{habit_manager.print_habits()}")
-    print(f"Avklarade vanor: {habit_manager.print_finished_habits()}")
+    print(f"Avklarade habits: {habit_manager.print_finished_habits()}")
 
 
 habit_manager = HabitManager()
