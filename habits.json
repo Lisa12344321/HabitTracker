@@ -1,12 +1,5 @@
 [
     {
-        "name": "hejsan",
-        "count": 3,
-        "count_done": 0,
-        "is_finished": false,
-        "type": "weekly"
-    },
-    {
         "name": "ja",
         "count": 100,
         "count_done": 0,
@@ -31,6 +24,13 @@
         "name": "då",
         "count": 1,
         "count_done": 1,
+        "is_finished": true,
+        "type": "weekly"
+    },
+    {
+        "name": "hejsan",
+        "count": 3,
+        "count_done": 3,
         "is_finished": true,
         "type": "weekly"
     }
