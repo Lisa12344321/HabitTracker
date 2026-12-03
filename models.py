@@ -6,13 +6,14 @@ class HabitManager():
         self.__file_name = "habits.json"
         self.__habit_list = []
         self.__finished_habits = []
+        self.day = 0
         self.load()
 
 
     def save(self):
         habits = [habit.to_dict() for habit in self.__habit_list]
         finished_habits = [habit.to_dict() for habit in self.__finished_habits]
-        data = habits + finished_habits
+        data = habits + finished_habits + [{"type": "day", "day": self.day}]
 
         with open(self.__file_name, "w", encoding="utf-8") as file:
             json.dump(data, file, indent=4, ensure_ascii=False)
@@ -27,18 +28,21 @@ class HabitManager():
         with open(self.__file_name, "r", encoding="utf-8") as file:
             data = json.load(file)
 
-            for habit in data:
-                if habit["is_finished"]:
-                    if habit["type"] == "daily":
-                        self.__finished_habits.append(DailyHabit(habit["name"], habit["count"], self, habit["type"], habit["count_done"], habit["is_finished"]))
-                    elif habit["type"] == "weekly":
-                        self.__finished_habits.append(WeeklyHabit(habit["name"], habit["count"], self, habit["type"], habit["count_done"], habit["is_finished"]))
+            for item in data:
+                if item["type"] == "day":
+                    self.day = item["day"]
+                    
+                elif item["is_finished"]:
+                    if item["type"] == "daily":
+                        self.__finished_habits.append(DailyHabit(item["name"], item["count"], self, item["type"], item["count_done"], item["is_finished"], item["daily_streak"]))
+                    elif item["type"] == "weekly":
+                        self.__finished_habits.append(WeeklyHabit(item["name"], item["count"], self, item["type"], item["count_done"], item["is_finished"]))
                                             
                 else:
-                    if habit["type"] == "daily":
-                        self.__habit_list.append(DailyHabit(habit["name"], habit["count"], self, habit["type"], habit["count_done"], habit["is_finished"]))
-                    elif habit["type"] == "weekly":
-                        self.__habit_list.append(WeeklyHabit(habit["name"], habit["count"], self, habit["type"], habit["count_done"], habit["is_finished"]))
+                    if item["type"] == "daily":
+                        self.__habit_list.append(DailyHabit(item["name"], item["count"], self, item["type"], item["count_done"], item["is_finished"], item["daily_streak"]))
+                    elif item["type"] == "weekly":
+                        self.__habit_list.append(WeeklyHabit(item["name"], item["count"], self, item["type"], item["count_done"], item["is_finished"]))
                             
 
     def add_habit(self, habit_name, habit_count, habit_type):
@@ -81,6 +85,26 @@ class HabitManager():
         pass
 
 
+    def skip_day(self):
+        self.day += 1
+
+        for habit in self.__habit_list:
+            if habit.get_type() == "daily":
+                habit.set_count_done(0)
+                habit.end_streak()
+                habit.set_is_finished(False)
+
+
+        for habit in self.__finished_habits:
+            if habit.get_type() == "daily":
+                habit.set_count_done(0)
+                habit.change_streak()
+                habit.set_is_finished(False)
+                self.__habit_list.append(habit)
+                self.__finished_habits.remove(habit)
+        self.save()
+
+
     def get_habit_list(self):
         return self.__habit_list
 
@@ -100,16 +124,23 @@ class HabitManager():
         weekly_habits = []
         for habit in self.__habit_list:
             if habit.get_type() == "daily":
-                daily_habits.append(" ".join((habit.get_name(), f"{habit.get_count_done()}/{habit.get_count()}")))
+                daily_habits.append(" ".join((habit.get_name(), f"{habit.get_count_done()}/{habit.get_count()}", f"{habit.daily_streak}🔥")))
             elif habit.get_type() == "weekly":
                 weekly_habits.append(" ".join((habit.get_name(), f"{habit.get_count_done()}/{habit.get_count()}")))
                     
-        return f"Daily habits: {", ".join(daily_habits)}\nWeekly habits: {", ".join(weekly_habits)}"
+        return f"Dagliga vanor: {", ".join(daily_habits)}\nVeckomål: {", ".join(weekly_habits)}"
 
 
     def print_finished_habits(self):
-        names = [" ".join((habit.get_name(), f"{habit.get_count_done()}/{habit.get_count()}")) for habit in self.__finished_habits]
-        return ", ".join(names)
+        daily_habits = []
+        weekly_habits = []
+        for habit in self.__finished_habits:
+            if habit.get_type() == "daily":
+                daily_habits.append(" ".join((habit.get_name(), f"{habit.get_count_done()}/{habit.get_count()}", f"{habit.daily_streak}🔥")))
+            elif habit.get_type() == "weekly":
+                weekly_habits.append(" ".join((habit.get_name(), f"{habit.get_count_done()}/{habit.get_count()}")))
+                    
+        return f"Avklarade vanor idag: {", ".join(daily_habits)}\nAvklarade veckomål: {", ".join(weekly_habits)}"
 
 
 
@@ -134,6 +165,10 @@ class Habit():
         return self.__count_done
 
 
+    def set_count_done(self, value):
+        self.__count_done = value
+
+
     def get_count(self):
         return self.__count
 
@@ -150,6 +185,9 @@ class Habit():
     def get_is_finished(self):
         return self.__is_finished
 
+    def set_is_finished(self, value):
+        self.__is_finished = value
+
     def get_type(self):
         return self.__habit_type
 
@@ -165,8 +203,27 @@ class Habit():
 
 
 class DailyHabit(Habit):
-    def __init__(self, name, count, habit_manager, habit_type, count_done=0, is_finished=False):
+    def __init__(self, name, count, habit_manager, habit_type, count_done=0, is_finished=False, daily_streak=0):
         super().__init__(name, count, habit_manager, habit_type, count_done, is_finished)
+        self.daily_streak = daily_streak
+
+    def change_streak(self):
+        self.daily_streak += 1
+
+    def end_streak(self):
+        self.daily_streak = 0
+
+
+
+    def to_dict(self):
+        return {
+            "name": self.get_name(),
+            "count": self.get_count(),
+            "count_done": self.get_count_done(),
+            "is_finished": self.get_is_finished(),
+            "type": self.get_type(),
+            "daily_streak": self.daily_streak
+        }
 
 
 class WeeklyHabit(Habit):

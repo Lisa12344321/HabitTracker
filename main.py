@@ -4,10 +4,13 @@ def show_menu():
     print("\nMeny")
     print("1. Lägg till vana")
     print("2. Checka in vana")
-    print("3. Avsluta")
+    print("3. Skippa dag")
+    print("4. Avsluta")
+
+    print(f"Dag: {habit_manager.day}")
 
     print(f"\n{habit_manager.print_habits()}")
-    print(f"Avklarade habits: {habit_manager.print_finished_habits()}")
+    print(f"\n{habit_manager.print_finished_habits()}")
 
 
 habit_manager = HabitManager()
@@ -32,8 +35,12 @@ while True:
         else:
             print("\nVanan finns inte")
             
-                
+
     elif user_input == "3":
+        print("Skippar dag")
+        habit_manager.skip_day()
+
+    elif user_input == "4":
         print("Avslutar...")
         break
     else:
