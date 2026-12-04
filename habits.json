@@ -1,0 +1,21 @@
+[
+    {
+        "name": "hej",
+        "count": 2,
+        "count_done": 0,
+        "is_finished": false,
+        "type": "weekly",
+        "start_week": 1,
+        "week_results": [
+            [
+                1,
+                "✅"
+            ]
+        ]
+    },
+    {
+        "type": "day/week",
+        "day": 7,
+        "week": 2
+    }
+]

@@ -4,8 +4,9 @@ def show_menu():
     print("\nMeny")
     print("1. Lägg till vana")
     print("2. Checka in vana")
-    print("3. Skippa dag")
-    print("4. Avsluta")
+    print("3. Visa veckostatistik")
+    print("4. Skippa dag")
+    print("5. Avsluta")
 
     print(f"Dag: {habit_manager.day} {habit_manager.day_name} Vecka {habit_manager.week}")
 
@@ -35,12 +36,15 @@ while True:
         else:
             print("\nVanan finns inte")
             
-
     elif user_input == "3":
+        print("Veckostatistik")
+        habit_manager.print_week_results()
+
+    elif user_input == "4":
         print("Skippar dag")
         habit_manager.skip_day()
 
-    elif user_input == "4":
+    elif user_input == "5":
         print("Avslutar...")
         break
     else:
