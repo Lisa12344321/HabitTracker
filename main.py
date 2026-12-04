@@ -7,7 +7,7 @@ def show_menu():
     print("3. Skippa dag")
     print("4. Avsluta")
 
-    print(f"Dag: {habit_manager.day} {habit_manager.day_name}")
+    print(f"Dag: {habit_manager.day} {habit_manager.day_name} Vecka {habit_manager.week}")
 
     print(f"\n{habit_manager.print_habits()}")
     print(f"\n{habit_manager.print_finished_habits()}")

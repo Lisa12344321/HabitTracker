@@ -7,6 +7,7 @@ class HabitManager():
         self.__habit_list = []
         self.__finished_habits = []
         self.day = 0
+        self.week = 0
         self.day_names = ["Mån", "Tis", "Ons", "Tors", "Fre", "Lör", "Sön"]
         self.day_name = "Mån"
         self.load()
@@ -15,7 +16,7 @@ class HabitManager():
     def save(self):
         habits = [habit.to_dict() for habit in self.__habit_list]
         finished_habits = [habit.to_dict() for habit in self.__finished_habits]
-        data = habits + finished_habits + [{"type": "day", "day": self.day}]
+        data = habits + finished_habits + [{"type": "day/week", "day": self.day, "week": self.week}]
 
         with open(self.__file_name, "w", encoding="utf-8") as file:
             json.dump(data, file, indent=4, ensure_ascii=False)
@@ -31,8 +32,11 @@ class HabitManager():
             data = json.load(file)
 
             for item in data:
-                if item["type"] == "day":
+                if item["type"] == "day/week":
                     self.day = item["day"]
+                    self.week = item["week"]
+                    day_index = self.day % 7
+                    self.day_name = self.day_names[day_index]
                     
                 elif item["is_finished"]:
                     if item["type"] == "daily":
@@ -89,8 +93,10 @@ class HabitManager():
 
     def skip_day(self):
         self.day += 1
-        self.day_index = self.day % 7
-        self.day_name = self.day_names[self.day_index]
+        day_index = self.day % 7
+        self.day_name = self.day_names[day_index]
+        if self.day % 7 == 0:
+            self.week += 1
         
 
         for habit in self.__habit_list:
@@ -158,7 +164,7 @@ class HabitManager():
             elif habit.get_type() == "weekly":
                 weekly_habits.append(" ".join((habit.get_name(), f"{habit.get_count_done()}/{habit.get_count()}")))
                     
-        return f"Avklarade vanor idag: {", ".join(daily_habits)}\nAvklarade veckomål: {", ".join(weekly_habits)}"
+        return f"Avklarade vanor idag: {", ".join(daily_habits)}\nAvklarade veckomål den här veckan: {", ".join(weekly_habits)}"
 
 
 
