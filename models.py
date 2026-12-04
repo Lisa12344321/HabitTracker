@@ -7,6 +7,8 @@ class HabitManager():
         self.__habit_list = []
         self.__finished_habits = []
         self.day = 0
+        self.day_names = ["Mån", "Tis", "Ons", "Tors", "Fre", "Lör", "Sön"]
+        self.day_name = "Mån"
         self.load()
 
 
@@ -36,25 +38,25 @@ class HabitManager():
                     if item["type"] == "daily":
                         self.__finished_habits.append(DailyHabit(item["name"], item["count"], self, item["type"], item["count_done"], item["is_finished"], item["daily_streak"]))
                     elif item["type"] == "weekly":
-                        self.__finished_habits.append(WeeklyHabit(item["name"], item["count"], self, item["type"], item["count_done"], item["is_finished"]))
+                        self.__finished_habits.append(WeeklyHabit(item["name"], item["count"], self, item["type"], item["start_day"], item["count_done"], item["is_finished"]))
                                             
                 else:
                     if item["type"] == "daily":
                         self.__habit_list.append(DailyHabit(item["name"], item["count"], self, item["type"], item["count_done"], item["is_finished"], item["daily_streak"]))
                     elif item["type"] == "weekly":
-                        self.__habit_list.append(WeeklyHabit(item["name"], item["count"], self, item["type"], item["count_done"], item["is_finished"]))
+                        self.__habit_list.append(WeeklyHabit(item["name"], item["count"], self, item["type"], item["start_day"], item["count_done"], item["is_finished"]))
                             
 
     def add_habit(self, habit_name, habit_count, habit_type):
         if habit_count.isdigit():
             habit_count = int(habit_count)
-            if 1000 >= habit_count > 0:
+            if 100 >= habit_count > 0:
                 if habit_type.lower() == "daily":
                     self.__habit_list.append(DailyHabit(habit_name, habit_count, self, habit_type))
                     self.save()
                     return True
                 elif habit_type.lower() == "weekly":
-                    self.__habit_list.append(WeeklyHabit(habit_name, habit_count, self, habit_type))
+                    self.__habit_list.append(WeeklyHabit(habit_name, habit_count, self, habit_type, self.day))
                     self.save()
                     return True
                 else:
@@ -87,12 +89,20 @@ class HabitManager():
 
     def skip_day(self):
         self.day += 1
+        self.day_index = self.day % 7
+        self.day_name = self.day_names[self.day_index]
+        
 
         for habit in self.__habit_list:
             if habit.get_type() == "daily":
                 habit.set_count_done(0)
                 habit.end_streak()
                 habit.set_is_finished(False)
+
+            elif habit.get_type() == "weekly":
+                if self.day % 7 == 0:
+                    habit.set_count_done(0)
+                    habit.set_is_finished(False)
 
 
         for habit in self.__finished_habits:
@@ -102,6 +112,14 @@ class HabitManager():
                 habit.set_is_finished(False)
                 self.__habit_list.append(habit)
                 self.__finished_habits.remove(habit)
+
+            elif habit.get_type() == "weekly":
+                if self.day % 7 == 0:
+                    habit.set_count_done(0)
+                    habit.set_is_finished(False)
+                    self.__habit_list.append(habit)
+                    self.__finished_habits.remove(habit)
+
         self.save()
 
 
@@ -227,7 +245,17 @@ class DailyHabit(Habit):
 
 
 class WeeklyHabit(Habit):
-    def __init__(self, name, count, habit_manager, habit_type, count_done=0, is_finished=False):
+    def __init__(self, name, count, habit_manager, habit_type, start_day, count_done=0, is_finished=False):
         super().__init__(name, count, habit_manager, habit_type, count_done, is_finished)
+        self.start_day = start_day
 
 
+    def to_dict(self):
+        return {
+            "name": self.get_name(),
+            "count": self.get_count(),
+            "count_done": self.get_count_done(),
+            "is_finished": self.get_is_finished(),
+            "type": self.get_type(),
+            "start_day": self.start_day
+        }
