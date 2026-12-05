@@ -124,7 +124,7 @@ class HabitManager():
             elif habit.get_type() == "weekly":
                 if self.day % 7 == 0:
                     habit.set_is_finished(False)
-                    habit.add_week_result(True, self.week-1, )
+                    habit.add_week_result(True, self.week-1)
                     habit.set_count_done(0)
                     self.__habit_list.append(habit)
                     self.__finished_habits.remove(habit)
