@@ -20,32 +20,31 @@ habit_manager = HabitManager()
 
 while True:
     show_menu()
-    user_input = input("\nVälj alternativ (1-7): ")
+    user_input = input("\nVälj alternativ (1-7): ").strip()
 
     if user_input == "1":
-        habit_name = input("Namn på vana (T.ex. Dricka 2L vatten): ")
-        habit_count = input("Hur många gånger det ska gå att checka in vanan (T.ex. 2) (1-100): ")
-        habit_type = input("Vilken typ av vana (daily eller weekly): ")
-
+        habit_name = input("Namn på vana (T.ex. Dricka 2L vatten): ").strip()
+        habit_count = input("Hur många gånger det ska gå att checka in vanan (T.ex. 2) (1-100): ").strip()
+        habit_type = input("Vilken typ av vana (daily eller weekly): ").strip()
         print(habit_manager.add_habit(habit_name, habit_count, habit_type))
 
     elif user_input == "2":
-        habit_name = input("Namn på vana att checka in: ")
+        habit_name = input("Namn på vana att checka in: ").strip()
         print(habit_manager.check_in_habit(habit_name))
             
 
     elif user_input == "3":
         print("Redigera vana")
-        habit_name = input("Vilken vana vill du redigera?: ")
+        habit_name = input("Vilken vana vill du redigera?: ").strip()
         print("\n1. Ändra namn")
         print("2. Ändra antal incheckningar som behövs")
         alternative = input("\nVälj alternativ (1-2): ")
 
         if alternative == "1":
-            new_name = input("Ändra namn till: ")
+            new_name = input("Ändra namn till: ").strip()
             print(habit_manager.edit_habit(habit_name, alternative, new_name))
         elif alternative == "2":
-            new_count = input("Ändra antal incheckningar som behövs till: ")
+            new_count = input("Ändra antal incheckningar som behövs till: ").strip()
             print(habit_manager.edit_habit(habit_name, alternative, new_count))
         else:
             print("Välj mellan 1 och 2")
@@ -53,7 +52,8 @@ while True:
 
     elif user_input == "4":
         print("Ta bort vana")
-
+        habit_name = input("Vilken vana vill du ta bort?: ").strip()
+        print(habit_manager.remove_habit(habit_name))
 
     elif user_input == "5":
         print("Veckostatistik")

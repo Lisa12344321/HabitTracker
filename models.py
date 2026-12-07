@@ -122,8 +122,21 @@ class HabitManager():
         self.save()
 
 
-    def remove_habit(self):
-        pass
+    def remove_habit(self, habit_name):
+        habit_names = self.get_habit_list_names() + self.get_finished_habits_names()
+        if not habit_name in habit_names:
+            return f"Vanan finns inte"
+
+        for habit in self.__habit_list:
+            if habit.get_name() == habit_name:
+                self.__habit_list.remove(habit)
+                self.save()
+                return f"Vanan har tagits bort"
+        for habit in self.__finished_habits:
+            if habit.get_name() == habit_name:
+                self.__finished_habits.remove(habit)
+                self.save()
+                return f"Vanan har tagits bort"
 
 
     def skip_day(self):
@@ -215,7 +228,7 @@ class HabitManager():
                 weekly_habits.append(habit)
 
         if not weekly_habits:
-            return False
+            return f"Finns ingen statistik"
         else:
             for habit in weekly_habits:
                 start_weeks.append(habit.start_week)
@@ -225,7 +238,7 @@ class HabitManager():
             print_results.append(f"\n\nVecka {(week % 52) + 1}:")
             for habit in weekly_habits:
                 if week >= habit.start_week:
-                    week_result = "Inte tilllagt"
+                    week_result = "Inte tillagt"
                     week_count = "?/?"
 
                     for result in habit.week_results:
@@ -233,7 +246,6 @@ class HabitManager():
                             week_result = result[1]
                             week_count = result[2]
                             
-                        
                     print_results.append(f"\n{habit.get_name()} {week_count} {week_result}")
         return "".join(print_results)
                     
@@ -261,16 +273,18 @@ class Habit():
             self.__name = new_value
             return f"Du har bytt namn på vanan till {new_value}"
         elif alternative == "2":
-            if new_value.isdigit():
-                new_value = int(new_value)
-                if 100 >= new_value > 0:
-                    self.__count = new_value
-                    return f"Du har bytt hur många incheckningar som behövs på vanan"
-                
-                else:
-                    return f"Välj ett nummer 1-100"
-            else:
+            if not new_value.isdigit():
                 return f"Måste vara ett nummer"
+            
+            new_value = int(new_value)
+            if not (100 >= new_value > 0):
+                return f"Välj ett nummer 1-100"
+            
+            self.__count = new_value
+            return f"Du har bytt hur många incheckningar som behövs på vanan"
+            
+            
+            
 
 
     def get_count_done(self):
