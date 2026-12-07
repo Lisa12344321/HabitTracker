@@ -1,5 +1,5 @@
 from models import *
-print("test")
+
 def show_menu():
     print("\nMeny")
     print("1. Lägg till vana")
@@ -26,10 +26,9 @@ while True:
         habit_name = input("Namn på vana (T.ex. Dricka 2L vatten): ")
         habit_count = input("Hur många gånger det ska gå att checka in vanan (T.ex. 2) (1-100): ")
         habit_type = input("Vilken typ av vana (daily eller weekly): ")
-        if habit_manager.add_habit(habit_name, habit_count, habit_type):
-            print("Du har lagt till vanan")
-        else:
-            print("Se till att du skriver rätt")
+
+        habit_manager.add_habit(habit_name, habit_count, habit_type)
+        print(habit_manager.add_habit(habit_name, habit_count, habit_type))
 
     elif user_input == "2":
         habit_name = input("Namn på vana att checka in: ")
@@ -41,12 +40,21 @@ while True:
 
     elif user_input == "3":
         print("Redigera vana")
-        print("1. Ändra namn")
+        habit_name = input("Vilken vana vill du redigera?: ")
+        print("\n1. Ändra namn")
         print("2. Ändra antal incheckningar som behövs")
-        user_choice = input("Välj alternativ (1-2): ")
+        alternative = input("\nVälj alternativ (1-2): ")
 
-        if user_choice == 1:
-            pass
+        if alternative == "1":
+            new_name = input("Ändra namn till: ")
+            habit_manager.edit_habit(habit_name, alternative, new_name)
+            print(habit_manager.edit_habit(habit_name, alternative, new_name))
+        elif alternative == "2":
+            new_count = input("Ändra antal incheckningar som behövs till: ")
+            habit_manager.edit_habit(habit_name, alternative, new_count)
+            print(habit_manager.edit_habit(habit_name, alternative, new_count))
+        else:
+            print("Välj mellan 1 och 2")
 
 
     elif user_input == "4":
@@ -65,4 +73,4 @@ while True:
         print("Avslutar...")
         break
     else:
-        print("Välj mellan 1 och 5")
+        print("Välj mellan 1 och 7")

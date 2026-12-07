@@ -52,26 +52,50 @@ class HabitManager():
                             
 
     def add_habit(self, habit_name, habit_count, habit_type):
-        if habit_count.isdigit():
-            habit_count = int(habit_count)
-            if 100 >= habit_count > 0:
-                if habit_type.lower() == "daily":
-                    self.__habit_list.append(DailyHabit(habit_name, habit_count, self, habit_type))
-                    self.save()
-                    return True
-                elif habit_type.lower() == "weekly":
-                    self.__habit_list.append(WeeklyHabit(habit_name, habit_count, self, habit_type, self.week))
-                    self.save()
-                    return True
+        if not habit_name in self.get_habit_list_names():
+            if habit_count.isdigit():
+                habit_count = int(habit_count)
+                if 100 >= habit_count > 0:
+                    if habit_type.lower() == "daily":
+                        self.__habit_list.append(DailyHabit(habit_name, habit_count, self, habit_type))
+                        self.save()
+                        return True
+                    elif habit_type.lower() == "weekly":
+                        self.__habit_list.append(WeeklyHabit(habit_name, habit_count, self, habit_type, self.week))
+                        self.save()
+                        return f"Du har lagt till vanan"
+                    else:
+                        return f"Välj en av typerna"
                 else:
-                    return False
+                    return f"Välj ett nummer 1-100"
             else:
-                return False
+                return f"Måste vara ett nummer"
         else:
-            return False
+            return f"Vanan finns redan"
 
-    def edit_habit(self):
-        pass
+
+    def edit_habit(self, habit_name, alternative, new_value):
+        habit_names = self.get_habit_list_names() + self.get_finished_habits_names()
+        if not new_value in habit_names:
+            if habit_name in habit_names:
+                for habit in (self.__habit_list + self.__finished_habits):
+                    if habit.get_name() == habit_name:
+                        habit.edit(alternative, new_value)
+                        self.save()
+                        if habit in self.__habit_list:
+                            if habit.get_count_done() >= habit.get_count():
+                                habit.finish()
+                        elif habit in self.__finished_habits:
+                            if habit.get_count_done() < habit.get_count():
+                                habit.set_is_finished(False)
+                                self.__finished_habits.remove(habit)
+                                self.__habit_list.append(habit)
+                                self.save()
+                        return habit.edit(alternative, new_value)
+            else:
+                return f"Vanan finns inte"
+        else:
+            return f"Vanan kan inte ha samma namn som en annan vana"
 
 
     def check_in_habit(self, habit_name):
@@ -222,6 +246,22 @@ class Habit():
         if self.__count_done >= self.__count:
             self.finish()
 
+    def edit(self, alternative, new_value):
+        if alternative == "1":
+            self.__name = new_value
+            return f"Du har bytt namn på vanan till {new_value}"
+        elif alternative == "2":
+            if new_value.isdigit():
+                new_value = int(new_value)
+                if 100 >= new_value > 0:
+                    self.__count = new_value
+                    return f"Du har bytt hur många incheckningar som behövs på vanan"
+                
+                else:
+                    return f"Välj ett nummer 1-100"
+            else:
+                return f"Måste vara ett nummer"
+
 
     def get_count_done(self):
         return self.__count_done
@@ -245,9 +285,6 @@ class Habit():
 
     def get_name(self):
         return self.__name
-
-    def set_name(self):
-        pass
 
 
     def get_is_finished(self):
