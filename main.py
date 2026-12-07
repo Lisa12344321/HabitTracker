@@ -1,5 +1,5 @@
 from models import *
-
+print("test")
 def show_menu():
     print("\nMeny")
     print("1. Lägg till vana")
