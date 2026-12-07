@@ -27,15 +27,11 @@ while True:
         habit_count = input("Hur många gånger det ska gå att checka in vanan (T.ex. 2) (1-100): ")
         habit_type = input("Vilken typ av vana (daily eller weekly): ")
 
-        habit_manager.add_habit(habit_name, habit_count, habit_type)
         print(habit_manager.add_habit(habit_name, habit_count, habit_type))
 
     elif user_input == "2":
         habit_name = input("Namn på vana att checka in: ")
-        if habit_manager.check_in_habit(habit_name):
-            print("\nDu har checkat in vanan")
-        else:
-            print("\nVanan finns inte")
+        print(habit_manager.check_in_habit(habit_name))
             
 
     elif user_input == "3":
@@ -47,11 +43,9 @@ while True:
 
         if alternative == "1":
             new_name = input("Ändra namn till: ")
-            habit_manager.edit_habit(habit_name, alternative, new_name)
             print(habit_manager.edit_habit(habit_name, alternative, new_name))
         elif alternative == "2":
             new_count = input("Ändra antal incheckningar som behövs till: ")
-            habit_manager.edit_habit(habit_name, alternative, new_count)
             print(habit_manager.edit_habit(habit_name, alternative, new_count))
         else:
             print("Välj mellan 1 och 2")
