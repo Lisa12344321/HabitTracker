@@ -70,6 +70,9 @@ class HabitManager():
         else:
             return False
 
+    def edit_habit(self):
+        pass
+
 
     def check_in_habit(self, habit_name):
         if habit_name in self.get_habit_list_names():
@@ -167,7 +170,7 @@ class HabitManager():
             elif habit.get_type() == "weekly":
                 weekly_habits.append(" ".join((habit.get_name(), f"{habit.get_count_done()}/{habit.get_count()}")))
                     
-        return f"Avklarade vanor idag: {", ".join(daily_habits)}\nAvklarade veckomål den här veckan: {", ".join(weekly_habits)}"
+        return f"Avklarade dagliga vanor idag: {", ".join(daily_habits)}\nAvklarade veckomål den här veckan: {", ".join(weekly_habits)}"
 
 
     def print_week_results(self):
@@ -231,6 +234,9 @@ class Habit():
     def get_count(self):
         return self.__count
 
+    def set_count(self):
+        pass
+
 
     def finish(self):
         self.__is_finished = True
@@ -239,6 +245,9 @@ class Habit():
 
     def get_name(self):
         return self.__name
+
+    def set_name(self):
+        pass
 
 
     def get_is_finished(self):

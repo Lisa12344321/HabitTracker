@@ -4,9 +4,11 @@ def show_menu():
     print("\nMeny")
     print("1. Lägg till vana")
     print("2. Checka in vana")
-    print("3. Visa veckostatistik")
-    print("4. Skippa dag")
-    print("5. Avsluta")
+    print("3. Redigera vana")
+    print("4. Ta bort vana")
+    print("5. Visa veckostatistik")
+    print("6. Skippa dag")
+    print("7. Avsluta")
 
     print(f"{habit_manager.day_name} Vecka {(habit_manager.week % 52) + 1}")
 
@@ -18,7 +20,7 @@ habit_manager = HabitManager()
 
 while True:
     show_menu()
-    user_input = input("\nVälj alternativ (1-5): ")
+    user_input = input("\nVälj alternativ (1-7): ")
 
     if user_input == "1":
         habit_name = input("Namn på vana (T.ex. Dricka 2L vatten): ")
@@ -36,15 +38,30 @@ while True:
         else:
             print("\nVanan finns inte")
             
+
     elif user_input == "3":
+        print("Redigera vana")
+        print("1. Ändra namn")
+        print("2. Ändra antal incheckningar som behövs")
+        user_choice = input("Välj alternativ (1-2): ")
+
+        if user_choice == 1:
+            pass
+
+
+    elif user_input == "4":
+        print("Ta bort vana")
+
+
+    elif user_input == "5":
         print("Veckostatistik")
         print(habit_manager.print_week_results())
 
-    elif user_input == "4":
+    elif user_input == "6":
         print("Skippar dag")
         habit_manager.skip_day()
 
-    elif user_input == "5":
+    elif user_input == "7":
         print("Avslutar...")
         break
     else:
