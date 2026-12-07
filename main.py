@@ -7,8 +7,9 @@ def show_menu():
     print("3. Redigera vana")
     print("4. Ta bort vana")
     print("5. Visa veckostatistik")
-    print("6. Skippa dag")
-    print("7. Avsluta")
+    print("6. Logga dagens humör")
+    print("7. Skippa dag")
+    print("8. Avsluta")
 
     print(f"{habit_manager.day_name} Vecka {(habit_manager.week % 52) + 1}")
 
@@ -17,6 +18,7 @@ def show_menu():
 
 
 habit_manager = HabitManager()
+mood_log = MoodLog(habit_manager)
 
 while True:
     show_menu()
@@ -34,7 +36,6 @@ while True:
             
 
     elif user_input == "3":
-        print("Redigera vana")
         habit_name = input("Vilken vana vill du redigera?: ").strip()
         print("\n1. Ändra namn")
         print("2. Ändra antal incheckningar som behövs")
@@ -51,7 +52,6 @@ while True:
 
 
     elif user_input == "4":
-        print("Ta bort vana")
         habit_name = input("Vilken vana vill du ta bort?: ").strip()
         print(habit_manager.remove_habit(habit_name))
 
@@ -60,11 +60,16 @@ while True:
         print(habit_manager.print_week_results())
 
     elif user_input == "6":
+        mood = input("Hur var ditt humör idag (1-5)?: ").strip()
+        #mood_log.log_mood(mood, None)
+
+    elif user_input == "7":
         print("Skippar dag")
         habit_manager.skip_day()
 
-    elif user_input == "7":
+    elif user_input == "8":
         print("Avslutar...")
         break
+
     else:
-        print("Välj mellan 1 och 7")
+        print("Välj mellan 1 och 8")

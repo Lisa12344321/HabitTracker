@@ -1,6 +1,23 @@
 import json
 import os
 
+class MoodLog():
+    def __init__(self, habit_manager):
+        self.habit_manager = habit_manager
+        self.day_mood = None
+        self.mood_list = []
+
+    def log_mood(self, number, comment):
+        self.day_mood = {
+            "week": (self.habit_manager.week % 52) + 1,
+            "day": self.habit_manager.day_name,
+            "number": number, "comment": comment
+        }
+
+    
+
+
+
 class HabitManager():
     def __init__(self):
         self.__file_name = "habits.json"
