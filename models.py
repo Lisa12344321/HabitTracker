@@ -1,6 +1,23 @@
 import json
 import os
 
+class MoodLog():
+    def __init__(self, habit_manager):
+        self.habit_manager = habit_manager
+        self.day_mood = None
+        self.mood_list = []
+
+    def log_mood(self, number, comment):
+        self.day_mood = {
+            "week": (self.habit_manager.week % 52) + 1,
+            "day": self.habit_manager.day_name,
+            "number": number, "comment": comment
+        }
+
+    
+
+
+
 class HabitManager():
     def __init__(self):
         self.__file_name = "habits.json"
@@ -52,37 +69,68 @@ class HabitManager():
                             
 
     def add_habit(self, habit_name, habit_count, habit_type):
-        if habit_count.isdigit():
-            habit_count = int(habit_count)
-            if 100 >= habit_count > 0:
-                if habit_type.lower() == "daily":
-                    self.__habit_list.append(DailyHabit(habit_name, habit_count, self, habit_type))
-                    self.save()
-                    return True
-                elif habit_type.lower() == "weekly":
-                    self.__habit_list.append(WeeklyHabit(habit_name, habit_count, self, habit_type, self.week))
-                    self.save()
-                    return True
-                else:
-                    return False
-            else:
-                return False
-        else:
-            return False
+        if habit_name in self.get_habit_list_names():
+            return f"Vanan finns redan"
 
-    def edit_habit(self):
-        pass
+        if not habit_count.isdigit():
+            return f"Måste vara ett nummer"
+        
+        habit_count = int(habit_count)
+        if not (100 >= habit_count > 0):
+            return f"Välj ett nummer 1-100"
+        
+        if habit_type.lower() == "daily":
+            self.__habit_list.append(DailyHabit(habit_name, habit_count, self, habit_type))
+            self.save()
+            return f"Du har lagt till vanan"
+        elif habit_type.lower() == "weekly":
+            self.__habit_list.append(WeeklyHabit(habit_name, habit_count, self, habit_type, self.week))
+            self.save()
+            return f"Du har lagt till vanan"
+        else:
+            return f"Välj en av typerna"
+        
+        
+        
+
+
+    def edit_habit(self, habit_name, alternative, new_value):
+        habit_names = self.get_habit_list_names() + self.get_finished_habits_names()
+        
+        if habit_name not in habit_names:
+            return f"Vanan finns inte"
+
+        if alternative == "1" and new_value in habit_names:
+            return f"Vanan kan inte ha samma namn som en annan vana"
+        
+        for habit in (self.__habit_list + self.__finished_habits):
+            if habit.get_name() == habit_name:
+                message = habit.edit(alternative, new_value)
+                self.save()
+                if habit in self.__habit_list:
+                    if habit.get_count_done() >= habit.get_count():
+                        habit.finish()
+                if habit in self.__finished_habits:
+                    if habit.get_count_done() < habit.get_count():
+                        habit.set_is_finished(False)
+                        self.__finished_habits.remove(habit)
+                        self.__habit_list.append(habit)
+                        self.save()
+                return message
+        
+        
 
 
     def check_in_habit(self, habit_name):
-        if habit_name in self.get_habit_list_names():
-            for habit in self.__habit_list:
-                if habit.get_name() == habit_name:
-                    habit.check_in()
-                    self.save()
-                    return True
-        else:
-            return False
+        if not habit_name in self.get_habit_list_names():
+            return f"\nVanan finns inte"
+        
+        for habit in self.__habit_list:
+            if habit.get_name() == habit_name:
+                habit.check_in()
+                self.save()
+                return f"\nDu har checkat in vanan"
+        
 
 
     def finish_habit(self, habit):
@@ -91,8 +139,21 @@ class HabitManager():
         self.save()
 
 
-    def remove_habit(self):
-        pass
+    def remove_habit(self, habit_name):
+        habit_names = self.get_habit_list_names() + self.get_finished_habits_names()
+        if not habit_name in habit_names:
+            return f"Vanan finns inte"
+
+        for habit in self.__habit_list:
+            if habit.get_name() == habit_name:
+                self.__habit_list.remove(habit)
+                self.save()
+                return f"Vanan har tagits bort"
+        for habit in self.__finished_habits:
+            if habit.get_name() == habit_name:
+                self.__finished_habits.remove(habit)
+                self.save()
+                return f"Vanan har tagits bort"
 
 
     def skip_day(self):
@@ -116,7 +177,7 @@ class HabitManager():
                     habit.set_count_done(0)
 
 
-        for habit in self.__finished_habits:
+        for habit in self.__finished_habits.copy():
             if habit.get_type() == "daily":
                 habit.set_count_done(0)
                 habit.change_streak()
@@ -141,12 +202,12 @@ class HabitManager():
 
     def get_habit_list_names(self):
         names = [habit.get_name() for habit in self.__habit_list]
-        return ", ".join(names)
+        return names
 
 
     def get_finished_habits_names(self):
         names = [habit.get_name() for habit in self.__finished_habits]
-        return ", ".join(names)
+        return names
 
 
     def print_habits(self):
@@ -184,7 +245,7 @@ class HabitManager():
                 weekly_habits.append(habit)
 
         if not weekly_habits:
-            return False
+            return f"Finns ingen statistik"
         else:
             for habit in weekly_habits:
                 start_weeks.append(habit.start_week)
@@ -194,12 +255,14 @@ class HabitManager():
             print_results.append(f"\n\nVecka {(week % 52) + 1}:")
             for habit in weekly_habits:
                 if week >= habit.start_week:
+                    week_result = "Inte tillagt"
+                    week_count = "?/?"
+
                     for result in habit.week_results:
                         if week == result[0]:
                             week_result = result[1]
                             week_count = result[2]
                             
-                        
                     print_results.append(f"\n{habit.get_name()} {week_count} {week_result}")
         return "".join(print_results)
                     
@@ -221,6 +284,24 @@ class Habit():
 
         if self.__count_done >= self.__count:
             self.finish()
+
+    def edit(self, alternative, new_value):
+        if alternative == "1":
+            self.__name = new_value
+            return f"Du har bytt namn på vanan till {new_value}"
+        elif alternative == "2":
+            if not new_value.isdigit():
+                return f"Måste vara ett nummer"
+            
+            new_value = int(new_value)
+            if not (100 >= new_value > 0):
+                return f"Välj ett nummer 1-100"
+            
+            self.__count = new_value
+            return f"Du har bytt hur många incheckningar som behövs på vanan"
+            
+            
+            
 
 
     def get_count_done(self):
@@ -245,9 +326,6 @@ class Habit():
 
     def get_name(self):
         return self.__name
-
-    def set_name(self):
-        pass
 
 
     def get_is_finished(self):
