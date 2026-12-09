@@ -4,15 +4,28 @@ import os
 class MoodLog():
     def __init__(self, habit_manager):
         self.habit_manager = habit_manager
-        self.day_mood = None
+        self.days_logged = 0
         self.mood_list = []
+        self.emojis = {"1": "😠", "2": "😕", "3": "😐", "4": "🙂", "5": "😁",}
+
+        self.day_mood = {
+            "day": self.habit_manager.day,
+            "number": "Inte loggat",
+            "emoji": "",
+            "comment": ""
+        }
+        
 
     def log_mood(self, number, comment):
+        self.days_logged += 1
         self.day_mood = {
-            "week": (self.habit_manager.week % 52) + 1,
-            "day": self.habit_manager.day_name,
-            "number": number, "comment": comment
+            "day": self.habit_manager.day,
+            "number": number,
+            "emoji": self.emojis[number],
+            "comment": f'"{comment}"'
         }
+
+
 
     
 

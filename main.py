@@ -11,7 +11,8 @@ def show_menu():
     print("7. Skippa dag")
     print("8. Avsluta")
 
-    print(f"{habit_manager.day_name} Vecka {(habit_manager.week % 52) + 1}")
+    print(f"\n{habit_manager.day_name} Vecka {(habit_manager.week % 52) + 1}")
+    print(f"Dagens humör: {mood_log.day_mood["number"]} {mood_log.day_mood["emoji"]} - {mood_log.day_mood["comment"]}")
 
     print(f"\n{habit_manager.print_habits()}")
     print(f"\n{habit_manager.print_finished_habits()}")
@@ -60,8 +61,9 @@ while True:
         print(habit_manager.print_week_results())
 
     elif user_input == "6":
-        mood = input("Hur var ditt humör idag (1-5)?: ").strip()
-        #mood_log.log_mood(mood, None)
+        mood_number = input("Hur var ditt humör idag (1-5)?: ").strip()
+        mood_comment = input("Kommentar: ").strip()
+        mood_log.log_mood(mood_number, mood_comment)
 
     elif user_input == "7":
         print("Skippar dag")
