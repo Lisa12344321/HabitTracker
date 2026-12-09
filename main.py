@@ -12,18 +12,19 @@ def show_menu():
     print("8. Avsluta")
 
     print(f"\n{habit_manager.day_name} Vecka {(habit_manager.week % 52) + 1}")
-    print(f"Dagens humör: {mood_log.day_mood["number"]} {mood_log.day_mood["emoji"]} - {mood_log.day_mood["comment"]}")
+    print(f"Dagens humör: {mood_log.day_mood["number"]} {mood_log.day_mood["emoji"]} {mood_log.day_mood["comment"]}")
+    print(f"Genomsnittligt humör: {mood_log.average_mood()} | {mood_log.days_logged} dagar loggade")
 
     print(f"\n{habit_manager.print_habits()}")
     print(f"\n{habit_manager.print_finished_habits()}")
 
+mood_log = MoodLog()
+habit_manager = HabitManager(mood_log)
 
-habit_manager = HabitManager()
-mood_log = MoodLog(habit_manager)
 
 while True:
     show_menu()
-    user_input = input("\nVälj alternativ (1-7): ").strip()
+    user_input = input("\nVälj alternativ (1-8): ").strip()
 
     if user_input == "1":
         habit_name = input("Namn på vana (T.ex. Dricka 2L vatten): ").strip()
@@ -63,11 +64,13 @@ while True:
     elif user_input == "6":
         mood_number = input("Hur var ditt humör idag (1-5)?: ").strip()
         mood_comment = input("Kommentar: ").strip()
-        mood_log.log_mood(mood_number, mood_comment)
+        print(mood_log.log_mood(mood_number, mood_comment))
+        habit_manager.save()
 
     elif user_input == "7":
         print("Skippar dag")
         habit_manager.skip_day()
+        mood_log.skip_day()
 
     elif user_input == "8":
         print("Avslutar...")
@@ -75,3 +78,5 @@ while True:
 
     else:
         print("Välj mellan 1 och 8")
+
+habit_manager.save()

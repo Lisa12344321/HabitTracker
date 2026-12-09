@@ -2,37 +2,72 @@ import json
 import os
 
 class MoodLog():
-    def __init__(self, habit_manager):
-        self.habit_manager = habit_manager
-        self.days_logged = 0
+    def __init__(self):
         self.mood_list = []
-        self.emojis = {"1": "😠", "2": "😕", "3": "😐", "4": "🙂", "5": "😁",}
+        self.days_logged = 0
+        self.logged_today = False
+        self.average = "Finns inga loggade humör"
+        self.emojis = {1: "😠", 2: "😕", 3: "😐", 4: "🙂", 5: "😁",}
 
-        self.day_mood = {
-            "day": self.habit_manager.day,
+        self.day_mood_start_value = {
             "number": "Inte loggat",
             "emoji": "",
             "comment": ""
         }
+        self.day_mood = self.day_mood_start_value
         
 
     def log_mood(self, number, comment):
-        self.days_logged += 1
+
+        if self.logged_today:
+            return f"Du har redan loggat dagens humör"
+
+        if not number.isdigit():
+            return f"Måste vara ett nummer"
+        number = int(number)
+
+        if not (1 <= number <= 5):
+            return f"Välj mellan 1 och 5"
+
+        
         self.day_mood = {
-            "day": self.habit_manager.day,
             "number": number,
             "emoji": self.emojis[number],
-            "comment": f'"{comment}"'
+            "comment": f' - "{comment}"'
+        }
+
+        self.mood_list.append(number)
+        self.days_logged = len(self.mood_list)
+        self.logged_today = True
+        return f"Du har nu loggat dagens humör"
+        
+
+    def skip_day(self):
+        self.logged_today = False
+        self.day_mood = self.day_mood_start_value
+
+
+    def average_mood(self):
+        self.days_logged = len(self.mood_list)
+        if self.days_logged:
+            self.average = round(sum(self.mood_list) / self.days_logged, 1)
+        return self.average
+
+
+    def to_dict(self):
+        return {
+            "type": "mood_log",
+            "logged_today": self.logged_today,
+            "mood_list": self.mood_list,
+            "day_mood": self.day_mood
         }
 
 
 
-    
-
-
 
 class HabitManager():
-    def __init__(self):
+    def __init__(self, mood_log):
+        self.mood_log = mood_log
         self.__file_name = "habits.json"
         self.__habit_list = []
         self.__finished_habits = []
@@ -46,7 +81,7 @@ class HabitManager():
     def save(self):
         habits = [habit.to_dict() for habit in self.__habit_list]
         finished_habits = [habit.to_dict() for habit in self.__finished_habits]
-        data = habits + finished_habits + [{"type": "day/week", "day": self.day, "week": self.week}]
+        data = habits + finished_habits + [{"type": "day/week", "day": self.day, "week": self.week}] + [self.mood_log.to_dict()]
 
         with open(self.__file_name, "w", encoding="utf-8") as file:
             json.dump(data, file, indent=4, ensure_ascii=False)
@@ -67,6 +102,11 @@ class HabitManager():
                     self.week = item["week"]
                     day_index = self.day % 7
                     self.day_name = self.day_names[day_index]
+
+                elif item["type"] == "mood_log":
+                    self.mood_log.logged_today = item["logged_today"]
+                    self.mood_log.mood_list = item["mood_list"]
+                    self.mood_log.day_mood = item["day_mood"]
                     
                 elif item["is_finished"]:
                     if item["type"] == "daily":
@@ -103,9 +143,6 @@ class HabitManager():
         else:
             return f"Välj en av typerna"
         
-        
-        
-
 
     def edit_habit(self, habit_name, alternative, new_value):
         habit_names = self.get_habit_list_names() + self.get_finished_habits_names()
@@ -131,8 +168,6 @@ class HabitManager():
                         self.save()
                 return message
         
-        
-
 
     def check_in_habit(self, habit_name):
         if not habit_name in self.get_habit_list_names():
@@ -144,7 +179,6 @@ class HabitManager():
                 self.save()
                 return f"\nDu har checkat in vanan"
         
-
 
     def finish_habit(self, habit):
         self.__finished_habits.append(habit)
@@ -175,7 +209,6 @@ class HabitManager():
         self.day_name = self.day_names[day_index]
         if self.day % 7 == 0:
             self.week += 1
-        
 
         for habit in self.__habit_list:
             if habit.get_type() == "daily":
@@ -259,9 +292,9 @@ class HabitManager():
 
         if not weekly_habits:
             return f"Finns ingen statistik"
-        else:
-            for habit in weekly_habits:
-                start_weeks.append(habit.start_week)
+        
+        for habit in weekly_habits:
+            start_weeks.append(habit.start_week)
 
         start_print_week = min(start_weeks)
         for week in range(start_print_week, self.week):
@@ -302,6 +335,7 @@ class Habit():
         if alternative == "1":
             self.__name = new_value
             return f"Du har bytt namn på vanan till {new_value}"
+        
         elif alternative == "2":
             if not new_value.isdigit():
                 return f"Måste vara ett nummer"
@@ -313,9 +347,6 @@ class Habit():
             self.__count = new_value
             return f"Du har bytt hur många incheckningar som behövs på vanan"
             
-            
-            
-
 
     def get_count_done(self):
         return self.__count_done
@@ -373,7 +404,6 @@ class DailyHabit(Habit):
         self.daily_streak = 0
 
 
-
     def to_dict(self):
         return {
             "name": self.get_name(),
@@ -383,6 +413,7 @@ class DailyHabit(Habit):
             "type": self.get_type(),
             "daily_streak": self.daily_streak
         }
+
 
 
 class WeeklyHabit(Habit):
