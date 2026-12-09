@@ -359,9 +359,6 @@ class Habit():
     def get_count(self):
         return self.__count
 
-    def set_count(self):
-        pass
-
 
     def finish(self):
         self.__is_finished = True

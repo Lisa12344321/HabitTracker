@@ -1,0 +1,78 @@
+@startuml classes_models
+set namespaceSeparator none
+class "DailyHabit" as models.DailyHabit {
+  daily_streak : int
+  __init__(name, count, habit_manager, habit_type, count_done, is_finished, daily_streak)
+  change_streak()
+  end_streak()
+  to_dict()
+}
+class "Habit" as models.Habit {
+  __count : int
+  __count_done : int
+  __habit_manager
+  __habit_type
+  __is_finished : bool
+  __name
+  __init__(name, count, habit_manager, habit_type, count_done, is_finished)
+  check_in()
+  edit(alternative, new_value)
+  finish()
+  get_count()
+  get_count_done()
+  get_is_finished()
+  get_name()
+  get_type()
+  set_count_done(value)
+  set_is_finished(value)
+  to_dict()
+}
+class "HabitManager" as models.HabitManager {
+  __file_name : str
+  __finished_habits : list
+  __habit_list : list
+  day : int
+  day_name : str
+  day_names : list
+  mood_log
+  week : int
+  __init__(mood_log)
+  add_habit(habit_name, habit_count, habit_type)
+  check_in_habit(habit_name)
+  edit_habit(habit_name, alternative, new_value)
+  finish_habit(habit)
+  get_finished_habits_names()
+  get_habit_list()
+  get_habit_list_names()
+  load()
+  print_finished_habits()
+  print_habits()
+  print_week_results()
+  remove_habit(habit_name)
+  save()
+  skip_day()
+}
+class "MoodLog" as models.MoodLog {
+  average : str
+  day_mood : dict
+  day_mood_start_value : dict
+  days_logged : int
+  emojis : dict
+  logged_today : bool
+  mood_list : list
+  __init__()
+  average_mood()
+  log_mood(number, comment)
+  skip_day()
+  to_dict()
+}
+class "WeeklyHabit" as models.WeeklyHabit {
+  start_week
+  week_results : list
+  __init__(name, count, habit_manager, habit_type, start_week, count_done, is_finished, week_results)
+  add_week_result(result, week)
+  to_dict()
+}
+models.DailyHabit --|> models.Habit
+models.WeeklyHabit --|> models.Habit
+@enduml
