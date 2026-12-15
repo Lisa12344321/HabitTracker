@@ -1,4 +1,5 @@
 from models import *
+from nicegui import ui
 
 def show_menu():
     print("\nMeny")
@@ -20,6 +21,18 @@ def show_menu():
 
 mood_log = MoodLog()
 habit_manager = HabitManager(mood_log)
+
+with ui.row().classes("w-full no-wrap"):
+    #Huvudinnehåll
+    with ui.column().classes("flex-grow h-screen overflow-y-auto p-4"):
+        ui.label("Habit Tracker").classes("text-2xl")
+
+    #Sidebar
+    with ui.column().classes("w-64 h-screen bg-gray-200 p-4 shrink-0"):
+        ui.label("Sidebar")
+
+
+
 
 
 while True:
@@ -80,3 +93,6 @@ while True:
         print("Välj mellan 1 och 8")
 
 habit_manager.save()
+
+
+#ui.run()
