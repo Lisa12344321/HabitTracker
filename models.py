@@ -245,6 +245,20 @@ class HabitManager():
     def get_habit_list(self):
         return self.__habit_list
 
+    def get_daily_habits(self):
+        daily_habits = []
+        for habit in self.__habit_list:
+            if habit.get_type() == "daily":
+                daily_habits.append([habit.get_name(), f"{habit.get_count_done()}/{habit.get_count()}", f"{habit.daily_streak}🔥"])
+        return daily_habits
+
+    def get_weekly_habits(self):
+        weekly_habits = []
+        for habit in self.__habit_list:
+            if habit.get_type() == "weekly":
+                weekly_habits.append([habit.get_name(), f"{habit.get_count_done()}/{habit.get_count()}"])
+        return weekly_habits
+
 
     def get_habit_list_names(self):
         names = [habit.get_name() for habit in self.__habit_list]
@@ -256,16 +270,16 @@ class HabitManager():
         return names
 
 
-    def print_habits(self):
-        daily_habits = []
-        weekly_habits = []
-        for habit in self.__habit_list:
-            if habit.get_type() == "daily":
-                daily_habits.append(" ".join((habit.get_name(), f"{habit.get_count_done()}/{habit.get_count()}", f"{habit.daily_streak}🔥")))
-            elif habit.get_type() == "weekly":
-                weekly_habits.append(" ".join((habit.get_name(), f"{habit.get_count_done()}/{habit.get_count()}")))
+    # def print_habits(self):
+    #     daily_habits = []
+    #     weekly_habits = []
+    #     for habit in self.__habit_list:
+    #         if habit.get_type() == "daily":
+    #             daily_habits.append(" ".join((habit.get_name(), f"{habit.get_count_done()}/{habit.get_count()}", f"{habit.daily_streak}🔥")))
+    #         elif habit.get_type() == "weekly":
+    #             weekly_habits.append(" ".join((habit.get_name(), f"{habit.get_count_done()}/{habit.get_count()}")))
                     
-        return f"Dagliga vanor: {", ".join(daily_habits)}\nVeckomål: {", ".join(weekly_habits)}"
+    #     return f"Dagliga vanor: {", ".join(daily_habits)}\nVeckomål: {", ".join(weekly_habits)}"
 
 
     def print_finished_habits(self):

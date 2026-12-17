@@ -16,7 +16,7 @@ def show_menu():
     print(f"Dagens humör: {mood_log.day_mood["number"]} {mood_log.day_mood["emoji"]} {mood_log.day_mood["comment"]}")
     print(f"Genomsnittligt humör: {mood_log.average_mood()} | {mood_log.days_logged} dagar loggade")
 
-    print(f"\n{habit_manager.print_habits()}")
+    #print(f"\n{habit_manager.print_habits()}")
     print(f"\n{habit_manager.print_finished_habits()}")
 
 mood_log = MoodLog()
@@ -27,18 +27,43 @@ ui.label("Habit Tracker").classes("self-center text-2xl")
 with ui.row().classes("w-full no-wrap"):
     #Huvudinnehåll
     with ui.column().classes("flex-grow h-screen overflow-y-auto p-1 items-center"):
-
         with ui.row().style("width: 100%; background-color: lightblue; height: 100%; justify-items: center; padding: 1rem;"):
+            #Dagliga vanor
             with ui.element("div").style("width: 49%; height: 100%; background-color: darkgray; padding: 1rem; font-size: 1.3rem"):
-                ui.label("Dagliga Vanor").style("padding: 0.5rem;")
-                ui.separator()
+                ui.label("Dagliga Vanor").style("padding: 0.5rem; font-size: 1.5rem")
 
+                with ui.scroll_area().style("height: 40%; background-color: white"):
+                    for habit in habit_manager.get_daily_habits():
+                        with ui.card().style("width: 100%; font-size: 1.3rem"):
+                            with ui.row().classes("w-full justify-between"):
+                                with ui.row():
+                                    ui.label(f"{habit[0]}")
+                                    ui.label(f"{habit[1]}")
+                                ui.label(f"{habit[2]}")
+
+                # with ui.scroll_area().style("height: 40%; background-color: white; margin-top: 1rem"):
+                #     for habit in habit_manager.get_daily_habits():
+                #         with ui.card().style("width: 100%; font-size: 1.3rem"):
+                #             with ui.row().classes("w-full justify-between"):
+                #                 with ui.row():
+                #                     ui.label(f"{habit[0]}")
+                #                     ui.label(f"{habit[1]}")
+                #                 ui.label(f"{habit[2]}")
+
+            #Veckomål
             with ui.element("div").style("width: 49%; height: 100%; background-color: darkgray; padding: 1rem; font-size: 1.3rem"):
                 with ui.row().classes("justify-between"):
-                    ui.label("Veckomål").style("padding: 0.5rem")
+                    ui.label("Veckomål").style("padding: 0.5rem; font-size: 1.5rem")
                     ui.button("Veckostatistik")
 
-                ui.separator()
+                with ui.scroll_area().style("height: 40%; background-color: white"):
+                    for habit in habit_manager.get_weekly_habits():
+                        with ui.card().style("width: 100%; font-size: 1.3rem"):
+                            with ui.row().classes("w-full justify-between"):
+                                with ui.row():
+                                    ui.label(f"{habit[0]}")
+                                    ui.label(f"{habit[1]}")
+
 
 
 
