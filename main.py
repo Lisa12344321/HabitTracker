@@ -22,77 +22,106 @@ def show_menu():
 mood_log = MoodLog()
 habit_manager = HabitManager(mood_log)
 
+ui.label("Habit Tracker").classes("self-center text-2xl")
+
 with ui.row().classes("w-full no-wrap"):
     #Huvudinnehåll
-    with ui.column().classes("flex-grow h-screen overflow-y-auto p-4"):
-        ui.label("Habit Tracker").classes("text-2xl")
+    with ui.column().classes("flex-grow h-screen overflow-y-auto p-1 items-center"):
+
+        with ui.row().style("width: 100%; background-color: lightblue; height: 100%; justify-items: center; padding: 1rem;"):
+            with ui.element("div").style("width: 49%; height: 100%; background-color: darkgray; padding: 1rem; font-size: 1.3rem"):
+                ui.label("Dagliga Vanor").style("padding: 0.5rem;")
+                ui.separator()
+
+            with ui.element("div").style("width: 49%; height: 100%; background-color: darkgray; padding: 1rem; font-size: 1.3rem"):
+                with ui.row().classes("justify-between"):
+                    ui.label("Veckomål").style("padding: 0.5rem")
+                    ui.button("Veckostatistik")
+
+                ui.separator()
+
+
 
     #Sidebar
-    with ui.column().classes("w-64 h-screen bg-gray-200 p-4 shrink-0"):
-        ui.label("Sidebar")
+    with ui.column().style("width: 30%; height: 100vh; background-color: lightgray; padding: 1rem; flex-shrink: 0; justify-items: center;"):
+        with ui.element("div").style("padding: 1rem; background-color: white; width: 98%;"):
+            with ui.row().classes("justify-between"):
+                ui.label(f"{habit_manager.day_name} Vecka {(habit_manager.week % 52) + 1}").style("font-size: 1.5rem")
+                ui.button("Skippa dag")
+
+        with ui.element("div").style("padding: 1rem; background-color: white; width: 98%;"):
+            with ui.row().classes("items-stretch"):
+                ui.button("Lägg till vana").style("flex: 1")
+                ui.button("Logga dagens humör").style("flex: 1")
+
+        with ui.element("div").style("padding: 1rem; background-color: white; width: 98%;"):
+            ui.label(f"Dagens humör: {mood_log.day_mood["number"]} {mood_log.day_mood["emoji"]} {mood_log.day_mood["comment"]}").style("font-size: 1.3rem; text-align: center")
+
+        with ui.element("div").style("padding: 1rem; background-color: white; width: 98%; text-align: center; font-size: 1.3rem"):
+            ui.label(f"Genomsnittligt humör: {mood_log.average_mood()}")
+            ui.label(f"{mood_log.days_logged} dagar loggade")
 
 
 
 
+# while True:
+#     show_menu()
+#     user_input = input("\nVälj alternativ (1-8): ").strip()
 
-while True:
-    show_menu()
-    user_input = input("\nVälj alternativ (1-8): ").strip()
+#     if user_input == "1":
+#         habit_name = input("Namn på vana (T.ex. Dricka 2L vatten): ").strip()
+#         habit_count = input("Hur många gånger det ska gå att checka in vanan (T.ex. 2) (1-100): ").strip()
+#         habit_type = input("Vilken typ av vana (daily eller weekly): ").strip()
+#         print(habit_manager.add_habit(habit_name, habit_count, habit_type))
 
-    if user_input == "1":
-        habit_name = input("Namn på vana (T.ex. Dricka 2L vatten): ").strip()
-        habit_count = input("Hur många gånger det ska gå att checka in vanan (T.ex. 2) (1-100): ").strip()
-        habit_type = input("Vilken typ av vana (daily eller weekly): ").strip()
-        print(habit_manager.add_habit(habit_name, habit_count, habit_type))
-
-    elif user_input == "2":
-        habit_name = input("Namn på vana att checka in: ").strip()
-        print(habit_manager.check_in_habit(habit_name))
+#     elif user_input == "2":
+#         habit_name = input("Namn på vana att checka in: ").strip()
+#         print(habit_manager.check_in_habit(habit_name))
             
 
-    elif user_input == "3":
-        habit_name = input("Vilken vana vill du redigera?: ").strip()
-        print("\n1. Ändra namn")
-        print("2. Ändra antal incheckningar som behövs")
-        alternative = input("\nVälj alternativ (1-2): ")
+#     elif user_input == "3":
+#         habit_name = input("Vilken vana vill du redigera?: ").strip()
+#         print("\n1. Ändra namn")
+#         print("2. Ändra antal incheckningar som behövs")
+#         alternative = input("\nVälj alternativ (1-2): ")
 
-        if alternative == "1":
-            new_name = input("Ändra namn till: ").strip()
-            print(habit_manager.edit_habit(habit_name, alternative, new_name))
-        elif alternative == "2":
-            new_count = input("Ändra antal incheckningar som behövs till: ").strip()
-            print(habit_manager.edit_habit(habit_name, alternative, new_count))
-        else:
-            print("Välj mellan 1 och 2")
-
-
-    elif user_input == "4":
-        habit_name = input("Vilken vana vill du ta bort?: ").strip()
-        print(habit_manager.remove_habit(habit_name))
-
-    elif user_input == "5":
-        print("Veckostatistik")
-        print(habit_manager.print_week_results())
-
-    elif user_input == "6":
-        mood_number = input("Hur var ditt humör idag (1-5)?: ").strip()
-        mood_comment = input("Kommentar: ").strip()
-        print(mood_log.log_mood(mood_number, mood_comment))
-        habit_manager.save()
-
-    elif user_input == "7":
-        print("Skippar dag")
-        habit_manager.skip_day()
-        mood_log.skip_day()
-
-    elif user_input == "8":
-        print("Avslutar...")
-        break
-
-    else:
-        print("Välj mellan 1 och 8")
-
-habit_manager.save()
+#         if alternative == "1":
+#             new_name = input("Ändra namn till: ").strip()
+#             print(habit_manager.edit_habit(habit_name, alternative, new_name))
+#         elif alternative == "2":
+#             new_count = input("Ändra antal incheckningar som behövs till: ").strip()
+#             print(habit_manager.edit_habit(habit_name, alternative, new_count))
+#         else:
+#             print("Välj mellan 1 och 2")
 
 
-#ui.run()
+#     elif user_input == "4":
+#         habit_name = input("Vilken vana vill du ta bort?: ").strip()
+#         print(habit_manager.remove_habit(habit_name))
+
+#     elif user_input == "5":
+#         print("Veckostatistik")
+#         print(habit_manager.print_week_results())
+
+#     elif user_input == "6":
+#         mood_number = input("Hur var ditt humör idag (1-5)?: ").strip()
+#         mood_comment = input("Kommentar: ").strip()
+#         print(mood_log.log_mood(mood_number, mood_comment))
+#         habit_manager.save()
+
+#     elif user_input == "7":
+#         print("Skippar dag")
+#         habit_manager.skip_day()
+#         mood_log.skip_day()
+
+#     elif user_input == "8":
+#         print("Avslutar...")
+#         break
+
+#     else:
+#         print("Välj mellan 1 och 8")
+
+#habit_manager.save()
+
+
+ui.run()
